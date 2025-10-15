@@ -4,7 +4,7 @@ const $input = document.querySelector("input");
 
 const INITIAL_TIME = 30;
 
-const TEXT = "hola avion mar terreno casa codigo dinero amor vida";
+const TEXT = "hola avion mar terreno casa código dinero amor vida";
 
 let words = [];
 let currentTime = INITIAL_TIME;
@@ -46,3 +46,114 @@ function initGame() {
 
 }
 
+// 34min
+function initEvents() {
+    document.addEventListener('keydown', () => {
+        $input.focus()
+    })
+    $input.addEventListener('keydown', onKeyDown)
+    $input.addEventListener('keyup', onKeyUp)
+}
+
+function onKeyDown(event) {
+    const $currentWord = $paragraph.querySelector('x-word.active');
+    const $currentLetter = $currentWord.querySelector('x-letter.active');
+
+    const { key } = event
+    if (key === ' ') {
+        event.preventDefault()
+
+        const $nextWord = $currentWord.nextElementSibling
+        const $nextLetter = $nextWord.querySelector('x-letter')
+
+        $currentWord.classList.remove('active', 'has-mistakes')
+        $currentLetter.classList.remove('active', 'is-last')
+
+        const hasMissedLetters = $currentWord.querySelectorAll('.incorrect').length > 0
+
+        const classToAdd = hasMissedLetters ? 'has-mistakes' : 'correct-word'
+        $currentWord.classList.add(classToAdd)
+
+        $nextWord.classList.add('active')
+        $nextLetter.classList.add('active')
+
+        $input.value = ''
+        return
+    }
+
+    if (key === 'Backspace') {
+        const $prevWord = $currentWord.previousElementSibling
+        const $prevLetter = $currentLetter.previousElementSibling
+
+        if (!$prevWord && !$prevLetter) {
+            event.preventDefault()
+            return
+        }
+
+        const $wordMarked = $paragraph.querySelector('x-word.has-mistakes')
+        if ($wordMarked && !$prevLetter) {
+            event.preventDefault()
+            $prevWord.classList.remove('has-mistakes')
+            $prevWord.classList.add('active')
+
+            const $lastLetterOfPrevWord = $prevWord.querySelector('x-letter:last-child')
+
+            $currentLetter.classList.remove('active')
+            $lastLetterOfPrevWord.classList.add('active')
+
+            $input.value = [
+                ...$prevWord.querySelectorAll('x-letter.correct, x-letter.incorrect')
+            ].map($element => {
+                return $element.classList.contains('correct') ? $element.innerText : '*'
+            }).join('')
+
+        }
+    }
+}
+
+function onKeyUp() {
+    // get current elements
+    const $currentWord = $paragraph.querySelector('x-word.active');
+    if (!$currentWord) {
+        console.error('No element with class "x-word active" found');
+        return;
+    }
+    const $currentLetter = $currentWord.querySelector('x-letter.active');
+    if (!$currentLetter) {
+        console.error('No element with class "x-letter active" found');
+        return;
+    }
+
+    const currentWord = $currentWord.innerText.trim()
+    $input.maxLength = currentWord.length
+    console.log({ value: $input.value, currentWord })
+
+    const $allLetters = $currentWord.querySelectorAll('x-letter')
+    $allLetters.forEach(letter => letter.classList.remove('correct', 'incorrect'))
+
+    $input.value.split('').forEach((char, index) => {
+        const $letter = $allLetters[index]
+        const letterToCheck = currentWord[index]
+
+        const isCorrect = char === letterToCheck
+        const letterClass = isCorrect ? 'correct' : 'incorrect'
+        $letter.classList.add(letterClass)
+    })
+
+    $currentLetter.classList.remove('active', 'is-last')
+    const inputLength = $input.value.length
+    const $isEndOfWord = $allLetters[inputLength]
+
+    if ($isEndOfWord) {
+        $isEndOfWord.classList.add('active')
+    } else {
+        $currentLetter.classList.add('active', 'is-last')
+        // TODO Game Over if last word
+    }
+
+    // $allLetters[inputLength].classList.add('active')
+}
+
+function gameOver() {
+    console.log('Game Over')
+}

@@ -55,6 +55,27 @@ x-letter {
     left: -65%;
     animation: 1s blink infinite ease-in-out;
   }
+
+  &.active.is-last::before {
+    left: 65%;
+  }
+
+  &.correct {
+    color: var(--green);
+  }
+
+  &.incorrect {
+    color: var(--red);
+  }
+}
+
+x-word {
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s ease-in-out;
+
+  &.has-mistakes {
+    border-color: var(--red);
+  }
 }
 
 @keyframes blink {
