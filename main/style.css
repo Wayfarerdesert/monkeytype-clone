@@ -33,7 +33,7 @@ input {
   top: 0;
   left: 0;
   pointer-events: none;
-  /* opacity: 0; */
+  opacity: 0;
 }
 
 p {
@@ -87,5 +87,51 @@ x-word {
 
   75% {
     opacity: 0;
+  }
+}
+
+#game {
+  display: flex;
+}
+
+#results {
+  display: none;
+}
+
+h2 {
+  font-weight: 400;
+  opacity: 0.4;
+  margin: 0;
+  font-size: 16px;
+}
+
+h3 {
+  font-weight: 400;
+  font-size: 24px;
+  margin: 0;
+  color: var(--yellow);
+}
+
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+  margin-top: 32px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--yellow);
+  opacity: 0.6;
+  cursor: pointer;
+  transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+  border-radius: 5px;
+
+  &:hover {
+    background-color: var(--yellow);
+    color: var(--black);
+    opacity: 1;
+    scale: 110%;
   }
 }

@@ -1,10 +1,18 @@
+import { words as INITIAL_WORDS } from "./data.js";
+
 const $time = document.querySelector("time");
 const $paragraph = document.querySelector("p");
 const $input = document.querySelector("input");
 
+const $game = document.querySelector('#game')
+const $results = document.querySelector('#results')
+const $wpmResult = $results.querySelector('.wpm-result')
+const $accuracyResult = $results.querySelector('.accuracy-result')
+const $buttonRestart = $results.querySelector('#restart')
+
 const INITIAL_TIME = 30;
 
-const TEXT = "hola avion mar terreno casa código dinero amor vida";
+// const TEXT = "hola avion mar terreno casa código dinero amor vida";
 
 let words = [];
 let currentTime = INITIAL_TIME;
@@ -13,7 +21,13 @@ initGame();
 initEvents();
 
 function initGame() {
-    words = TEXT.split(" ").slice(0, 32);
+    $game.style.display = 'flex'
+    $results.style.display = 'none'
+    $input.value = ''
+
+    words = INITIAL_WORDS.toSorted(
+        () => Math.random() - 0.5
+    ).slice(0, 32);
     currentTime = INITIAL_TIME;
 
     $time.textContent = currentTime;
@@ -53,6 +67,7 @@ function initEvents() {
     })
     $input.addEventListener('keydown', onKeyDown)
     $input.addEventListener('keyup', onKeyUp)
+    $buttonRestart.addEventListener('click', initGame)
 }
 
 function onKeyDown(event) {
@@ -155,5 +170,21 @@ function onKeyUp() {
 }
 
 function gameOver() {
-    console.log('Game Over')
+    // console.log('Game Over')
+    $game.style.display = 'none'
+    $results.style.display = 'flex'
+
+    const correctWords = $paragraph.querySelectorAll('x-word.correct-word').length
+    const correctLetters = $paragraph.querySelectorAll('x-letter.correct').length
+    const incorrectLetters = $paragraph.querySelectorAll('x-letter.incorrect').length
+
+    const totalLetters = correctLetters + incorrectLetters
+    const accuracy = totalLetters > 0
+        ? (correctLetters / totalLetters) * 100
+        : 0
+
+    const wpm = correctWords * (60 / INITIAL_TIME)
+
+    $wpmResult.textContent = `${wpm}`
+    $accuracyResult.textContent = `${accuracy.toFixed(2)}%`
 }
