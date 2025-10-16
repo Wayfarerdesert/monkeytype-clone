@@ -27,10 +27,11 @@ function initGame() {
     $input.value = ''
 
     const INITIAL_TIME = parseInt(document.querySelector("#time-select").value);
+    const INITIAL_WORDS_COUNT = parseInt(document.querySelector("#wordsCount-select").value);
 
     words = INITIAL_WORDS.toSorted(
         () => Math.random() - 0.5
-    ).slice(0, 32);
+    ).slice(0, INITIAL_WORDS_COUNT);
     currentTime = INITIAL_TIME;
 
     $time.textContent = currentTime;
@@ -70,7 +71,8 @@ function initEvents() {
     $input.addEventListener('keyup', onKeyUp)
     // TIME CHANGE
     document.querySelector('#time-select').addEventListener('change', initGame);
-    // $buttonRestart.addEventListener('click', initGame)
+    // WORDS COUNT
+    document.querySelector('#wordsCount-select').addEventListener('change', initGame);
     $buttonRestart.forEach($btn => {
         $btn.addEventListener('click', initGame);
     });
