@@ -8,22 +8,25 @@ const $game = document.querySelector('#game')
 const $results = document.querySelector('#results')
 const $wpmResult = $results.querySelector('.wpm-result')
 const $accuracyResult = $results.querySelector('.accuracy-result')
-const $buttonRestart = $results.querySelector('#restart')
+const $buttonRestart = document.querySelectorAll('#restart-game, #restart-results')
 
 const INITIAL_TIME = 30;
 
-// const TEXT = "hola avion mar terreno casa código dinero amor vida";
-
 let words = [];
 let currentTime = INITIAL_TIME;
+let intervalID;
 
 initGame();
 initEvents();
 
 function initGame() {
+    if (intervalID) clearInterval(intervalID)
+
     $game.style.display = 'flex'
     $results.style.display = 'none'
     $input.value = ''
+
+    const INITIAL_TIME = parseInt(document.querySelector("#time-select").value);
 
     words = INITIAL_WORDS.toSorted(
         () => Math.random() - 0.5
@@ -47,7 +50,7 @@ function initGame() {
     $firstWord.classList.add('active')
     $firstWord.querySelector('x-letter').classList.add('active')
 
-    const intervalID = setInterval(() => {
+    intervalID = setInterval(() => {
         currentTime--
         $time.textContent = currentTime
 
@@ -56,8 +59,6 @@ function initGame() {
             gameOver()
         }
     }, 1000)
-
-
 }
 
 // 34min
@@ -67,7 +68,12 @@ function initEvents() {
     })
     $input.addEventListener('keydown', onKeyDown)
     $input.addEventListener('keyup', onKeyUp)
-    $buttonRestart.addEventListener('click', initGame)
+    // TIME CHANGE
+    document.querySelector('#time-select').addEventListener('change', initGame);
+    // $buttonRestart.addEventListener('click', initGame)
+    $buttonRestart.forEach($btn => {
+        $btn.addEventListener('click', initGame);
+    });
 }
 
 function onKeyDown(event) {
