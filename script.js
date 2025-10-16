@@ -20,15 +20,15 @@ initGame();
 initEvents();
 
 function initGame() {
-    if (intervalID) clearInterval(intervalID)
-
+    if (intervalID) clearInterval(intervalID) // Stop any running timer
+    // Reset UI to game state
     $game.style.display = 'flex'
     $results.style.display = 'none'
     $input.value = ''
 
     const INITIAL_TIME = parseInt(document.querySelector("#time-select").value);
     const INITIAL_WORDS_COUNT = parseInt(document.querySelector("#wordsCount-select").value);
-
+    // Generate random words
     words = INITIAL_WORDS.toSorted(
         () => Math.random() - 0.5
     ).slice(0, INITIAL_WORDS_COUNT);
@@ -41,12 +41,12 @@ function initGame() {
             const letters = word.split("");
 
             return `
-        <x-word>
-          ${letters.map((letter) => `<x-letter>${letter}</x-letter>`).join("")}
-          </x-word>`;
+                <x-word>
+                    ${letters.map((letter) => `<x-letter>${letter}</x-letter>`).join("")}
+                </x-word>`;
         })
         .join("");
-
+    // Activate first word & letter
     const $firstWord = $paragraph.querySelector('x-word')
     $firstWord.classList.add('active')
     $firstWord.querySelector('x-letter').classList.add('active')
@@ -62,7 +62,6 @@ function initGame() {
     }, 1000)
 }
 
-// 34min
 function initEvents() {
     document.addEventListener('keydown', () => {
         $input.focus()
@@ -83,6 +82,7 @@ function onKeyDown(event) {
     const $currentLetter = $currentWord.querySelector('x-letter.active');
 
     const { key } = event
+    // SPACEBAR: Complete current word & move to next
     if (key === ' ') {
         event.preventDefault()
 
@@ -104,6 +104,7 @@ function onKeyDown(event) {
         return
     }
 
+    // BACKSPACE: Navigate backwards
     if (key === 'Backspace') {
         const $prevWord = $currentWord.previousElementSibling
         const $prevLetter = $currentLetter.previousElementSibling
@@ -112,7 +113,7 @@ function onKeyDown(event) {
             event.preventDefault()
             return
         }
-
+        // Return to previous completed word
         const $wordMarked = $paragraph.querySelector('x-word.has-mistakes')
         if ($wordMarked && !$prevLetter) {
             event.preventDefault()
@@ -129,13 +130,12 @@ function onKeyDown(event) {
             ].map($element => {
                 return $element.classList.contains('correct') ? $element.innerText : '*'
             }).join('')
-
         }
     }
 }
 
 function onKeyUp() {
-    // get current elements
+    // Get current active word and letter elements
     const $currentWord = $paragraph.querySelector('x-word.active');
     if (!$currentWord) {
         console.error('No element with class "x-word active" found');
@@ -146,14 +146,14 @@ function onKeyUp() {
         console.error('No element with class "x-letter active" found');
         return;
     }
-
+    // Set input maxlength to current word length
     const currentWord = $currentWord.innerText.trim()
     $input.maxLength = currentWord.length
     console.log({ value: $input.value, currentWord })
 
     const $allLetters = $currentWord.querySelectorAll('x-letter')
     $allLetters.forEach(letter => letter.classList.remove('correct', 'incorrect'))
-
+    // Mark each typed letter as correct/incorrect
     $input.value.split('').forEach((char, index) => {
         const $letter = $allLetters[index]
         const letterToCheck = currentWord[index]
@@ -162,7 +162,7 @@ function onKeyUp() {
         const letterClass = isCorrect ? 'correct' : 'incorrect'
         $letter.classList.add(letterClass)
     })
-
+    // Move active letter cursor
     $currentLetter.classList.remove('active', 'is-last')
     const inputLength = $input.value.length
     const $isEndOfWord = $allLetters[inputLength]
@@ -171,9 +171,7 @@ function onKeyUp() {
         $isEndOfWord.classList.add('active')
     } else {
         $currentLetter.classList.add('active', 'is-last')
-        // TODO Game Over if last word
     }
-
     // $allLetters[inputLength].classList.add('active')
 }
 
@@ -181,11 +179,11 @@ function gameOver() {
     // console.log('Game Over')
     $game.style.display = 'none'
     $results.style.display = 'flex'
-
+    // Calculate stats from typed words/letters
     const correctWords = $paragraph.querySelectorAll('x-word.correct-word').length
     const correctLetters = $paragraph.querySelectorAll('x-letter.correct').length
     const incorrectLetters = $paragraph.querySelectorAll('x-letter.incorrect').length
-
+    // Accuracy: % of correct letters (exclude untyped)
     const totalLetters = correctLetters + incorrectLetters
     const accuracy = totalLetters > 0
         ? (correctLetters / totalLetters) * 100

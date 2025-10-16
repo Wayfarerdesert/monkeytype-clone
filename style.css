@@ -93,6 +93,7 @@ x-word {
 
 #game {
   display: flex;
+  margin-top: 10em;
 }
 
 #results {
